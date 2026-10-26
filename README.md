@@ -74,7 +74,7 @@ brew upgrade --fetch-HEAD ylluminate/utilities/proxychains-ng
 
 | Recipes | How the tap stays current | How your Mac picks it up |
 |---|---|---|
-| Versioned casks: macapk, recordly, webtorrent-arm64, both fonts | [`autobump`](.github/workflows/autobump.yml) runs daily: `brew livecheck` finds newer releases, `brew bump-cask-pr --write-only` rewrites version and sha256, and a cask is committed only if `brew style` and `brew audit --strict --online` then pass | `brew update && brew upgrade --cask` (topgrade does both) |
+| Versioned casks: kestrel, macapk, recordly, webtorrent-arm64, both fonts | [`autobump`](.github/workflows/autobump.yml) runs daily: `brew livecheck` finds newer releases, `brew bump-cask-pr --write-only` rewrites version and sha256, and a cask is committed only if `brew style` and `brew audit --strict --online` then pass | `brew update && brew upgrade --cask` (topgrade does both) |
 | HEAD-only formulae: meat, plocate, proxychains-ng | Nothing to bump: upstreams ship no releases (meat, plocate) or the recipe deliberately tracks `master` (proxychains-ng) | `brew upgrade --fetch-HEAD` (topgrade with `fetch_head = true`) |
 
 Every push and pull request also runs [`tests`](.github/workflows/tests.yml) — Homebrew's own `brew test-bot --only-tap-syntax` (style, readall, audit).
@@ -105,11 +105,43 @@ A deprecated formula that still installs is not an orphan yet. The real signal i
 
 | Cask | Description |
 |------|-------------|
+| [kestrel](Casks/kestrel.rb) | Lightweight system-WebKit browser with sleeping tabs and ad blocking, native Apple Silicon |
 | [macapk](Casks/macapk.rb) | Mac.apk — run Android apps natively on Apple Silicon, no emulator or VM |
 | [recordly](Casks/recordly.rb) | Screen and audio recorder, per-arch checksums, self-updating |
 | [font-fixedsys-excelsior](Casks/font-fixedsys-excelsior.rb) | Fixedsys Excelsior font with programming ligatures — not carried by homebrew-cask |
 | [font-fixedsys-excelsior-alt](Casks/font-fixedsys-excelsior-alt.rb) | Same font, alternate ligatures (`<=` instead of `=<`) — mutually exclusive with the above |
 | [webtorrent-arm64](Casks/webtorrent-arm64.rb) | WebTorrent Desktop built native for Apple Silicon — homebrew-cask ships x86_64 only |
+
+### kestrel
+
+```bash
+brew install --cask ylluminate/utilities/kestrel
+```
+
+[Kestrel](https://github.com/bishosilwal/kestrel-browser) uses macOS's system WebKit,
+with sleeping background tabs and built-in ad blocking. The release binary requires
+Apple Silicon and macOS 13 Ventura or later, verified from the downloaded app.
+
+The cask tracks stable [GitHub releases](https://github.com/bishosilwal/kestrel-browser/releases)
+with a pinned version and SHA-256. There is no in-app updater; the existing daily
+[autobump](#how-updates-work) includes it automatically. To install available updates:
+
+```bash
+brew update && brew upgrade --cask ylluminate/utilities/kestrel
+```
+
+This does not install a background upgrade service on your Mac. The v1.2 release's
+bundle still reports `1.0`, so the recipe deliberately tracks the release tag rather
+than that stale metadata.
+
+**The app is ad-hoc signed, not notarized by Apple.** macOS may block the first
+launch; if you trust the release, approve it in System Settings → Privacy & Security.
+The cask does not strip quarantine or change your default browser.
+
+Normal upgrades and uninstalls preserve browsing data. Optional
+`brew uninstall --zap kestrel` removes `~/Library/Application Support/Kestrel`,
+including history, bookmarks, saved sessions, settings and your blocklist, plus
+the bundle's caches and preferences.
 
 ### macapk
 
